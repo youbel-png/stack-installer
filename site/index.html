@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0ne Stack Installer</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#121828; --line:#26304a; --text:#e8ecf6;
+    --dim:#8b96b0; --accent:#4f8cff; --green:#39d98a; --code:#0f1524;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:56px 20px 80px}
+  .logo{font-size:13px; letter-spacing:.28em; color:var(--dim); text-transform:uppercase; margin-bottom:14px}
+  h1{font-size:34px; line-height:1.15; margin:0 0 10px; font-weight:800; letter-spacing:-.02em}
+  .lede{color:var(--dim); font-size:18px; margin:0 0 34px; max-width:60ch}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px; margin:0 0 22px}
+  .card h2{font-size:14px; text-transform:uppercase; letter-spacing:.12em; color:var(--dim); margin:0 0 12px}
+  .cmd{display:flex; align-items:center; gap:12px; background:var(--code); border:1px solid var(--line);
+       border-radius:10px; padding:14px 16px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:14px}
+  .cmd code{color:var(--green); overflow-x:auto; white-space:nowrap; flex:1}
+  button.copy{background:var(--accent); color:#fff; border:0; border-radius:8px; padding:9px 14px;
+       font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:background .15s}
+  button.copy:hover{background:#3d78ea}
+  button.copy.done{background:var(--green)}
+  .sub{color:var(--dim); font-size:13px; margin:10px 2px 0}
+  ul.stack{list-style:none; margin:0; padding:0}
+  ul.stack li{display:flex; gap:14px; padding:13px 0; border-top:1px solid var(--line)}
+  ul.stack li:first-child{border-top:0}
+  .tool{min-width:130px; font-weight:700}
+  .desc{color:var(--dim); font-size:15px}
+  .steps{counter-reset:s; list-style:none; margin:0; padding:0}
+  .steps li{counter-increment:s; position:relative; padding:8px 0 8px 40px}
+  .steps li::before{content:counter(s); position:absolute; left:0; top:6px; width:26px; height:26px;
+       background:var(--accent); color:#fff; border-radius:50%; display:grid; place-items:center;
+       font-size:13px; font-weight:700}
+  code.inline{background:var(--code); border:1px solid var(--line); border-radius:6px; padding:2px 7px;
+       font-family:ui-monospace,Menlo,monospace; font-size:13px; color:var(--green)}
+  footer{color:var(--dim); font-size:13px; text-align:center; margin-top:40px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">0ne · Stack Installer</div>
+  <h1>Set up a new Mac in one command.</h1>
+  <p class="lede">Installs the whole toolkit — Homebrew, Node, bun, Claude Code, Cursor, and Obsidian —
+     and skips anything already there. Safe to run on a fresh machine or an existing one.</p>
+
+  <div class="card">
+    <h2>Install</h2>
+    <div class="cmd">
+      <code id="cmd">curl -fsSL https://STACK_URL/install.sh | bash</code>
+      <button class="copy" id="copyBtn" onclick="copyCmd()">Copy</button>
+    </div>
+    <p class="sub">Paste it into Terminal (⌘Space → “Terminal”) and press Return.
+       Prefer to read it first? <code class="inline">curl -fsSL https://STACK_URL/install.sh -o install.sh</code>,
+       open it, then <code class="inline">bash install.sh</code>.</p>
+    <p class="sub">Just want to see what’s missing without installing?
+       Add <code class="inline">| bash -s -- --check</code>.</p>
+  </div>
+
+  <div class="card">
+    <h2>What gets installed &amp; why</h2>
+    <ul class="stack">
+      <li><span class="tool">Xcode CLT + git</span><span class="desc">Apple’s command-line tools and version control everything else builds on.</span></li>
+      <li><span class="tool">Homebrew</span><span class="desc">The package manager that installs and updates the rest.</span></li>
+      <li><span class="tool">Node.js</span><span class="desc">JavaScript runtime that Claude Code runs on (ships with npm).</span></li>
+      <li><span class="tool">bun</span><span class="desc">Fast JS/TS runtime we standardize on for scripts.</span></li>
+      <li><span class="tool">Claude Code</span><span class="desc">The AI assistant engine — the brain of the setup.</span></li>
+      <li><span class="tool">Cursor</span><span class="desc">AI-native code editor.</span></li>
+      <li><span class="tool">Obsidian</span><span class="desc">Markdown app that is the 0ne workspace front-end.</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>After it finishes</h2>
+    <ol class="steps">
+      <li>Open a <strong>new</strong> Terminal window so the updated PATH loads.</li>
+      <li>Verify: <code class="inline">node --version &amp;&amp; bun --version &amp;&amp; claude --version</code></li>
+      <li>Run <code class="inline">claude</code> and sign in with the Anthropic Console / API-key option.</li>
+      <li>If it runs unattended: System Settings → Battery → Options → prevent sleep.</li>
+    </ol>
+  </div>
+
+  <footer>Built for 0ne · works on Intel &amp; Apple&nbsp;Silicon Macs · re-runnable anytime</footer>
+</div>
+
+<script>
+  function copyCmd(){
+    var text = document.getElementById('cmd').textContent;
+    var btn = document.getElementById('copyBtn');
+    navigator.clipboard.writeText(text).then(function(){
+      btn.textContent = 'Copied'; btn.classList.add('done');
+      setTimeout(function(){ btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1600);
+    });
+  }
+</script>
+</body>
+</html>
